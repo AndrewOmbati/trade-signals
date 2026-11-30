@@ -12,7 +12,8 @@ Two setups, prices from Twelve Data:
 Rejected after testing: 4H range fade (lost in every variant), London breakout without the trend filter (break-even),
 4H pullback on 1-hour bars (lost),
 prior-day breakout/breakdown with the daily trend (`research/gold_breakdown_backtest.py`: strong 2024-26 but
-break-even since 2007, and shorts lost).
+break-even since 2007, and shorts lost), and selling a break of the latest 4H swing low after a bounce
+(`research/gold_swing_break_backtest.py`: 14 sells 2020-26, +1.0R total, no edge shown).
 
 The pullback setup was tuned on the first 60% of history and checked on the last 40% (`research/gold_pullback_backtest.py`).
 The same rules on 1-hour bars lost money, so they are not used. 2.7 years of 4H data is mostly a gold bull market.
