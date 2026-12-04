@@ -11,7 +11,8 @@ import pandas as pd
 
 IDEAS = Path("journal/ideas.jsonl")
 CACHE = Path("journal/.h1_cache.json")
-MIN_IDEAS = 2
+MIN_IDEAS = 0  # "no trade today" is a valid result
+TRADE_GRADES = ("A", "B")  # only tested-system signals are trades
 FIELDS = {"symbol", "side", "entry_type", "entry", "stop", "target", "grade", "basis", "thesis", "invalidation", "catalyst"}
 
 
@@ -30,8 +31,13 @@ def validate(ideas: list[dict], context: dict) -> list[str]:
             errs.append(f"{tag}: missing {sorted(missing)}"); continue
         if i["symbol"] not in mk:
             errs.append(f"{tag}: no chart context for this symbol"); continue
-        if i["side"] not in ("BUY", "SELL") or i["entry_type"] not in ("market", "limit", "stop") or i["grade"] not in ("A", "B", "C"):
-            errs.append(f"{tag}: side BUY/SELL, entry_type market/limit/stop, grade A/B/C"); continue
+        if i["side"] not in ("BUY", "SELL") or i["entry_type"] not in ("market", "limit", "stop") or i["grade"] not in ("A", "B", "W"):
+            errs.append(f"{tag}: side BUY/SELL, entry_type market/limit/stop, grade A/B (tested) or W (watch only)"); continue
+        tested = str(i["basis"]).startswith("tested:")
+        if tested and i["grade"] not in TRADE_GRADES:
+            errs.append(f"{tag}: a tested-system signal is a trade: grade A or B")
+        if not tested and i["grade"] != "W":
+            errs.append(f"{tag}: untested ideas are watch-only: grade W")
         s = 1 if i["side"] == "BUY" else -1
         e, st, tg = float(i["entry"]), float(i["stop"]), float(i["target"])
         price, atr = mk[i["symbol"]]["price"], mk[i["symbol"]]["daily"]["atr14"]
@@ -135,8 +141,11 @@ def grade() -> int:
              f"{(df.status == 'win').sum()} won, {(df.status == 'loss').sum()} lost, {(df.status == 'time').sum()} timed out, "
              f"{(df.status == 'open').sum()} open, {(df.status == 'expired').sum()} never filled, {(df.status == 'pending').sum()} pending"
              + (f" ({skipped} ideas without price data not counted)" if skipped else "")]
+    tested = done[done.basis.astype(str).str.startswith("tested:")]
+    lines.append(f"   TRADES (tested systems): {len(tested)} closed"
+                 + (f", total {tested.R.sum():+.1f}R, win rate {(tested.R > 0).mean():.0%}" if len(tested) else ""))
     if len(done):
-        lines.append(f"   closed trades: avg {done.R.mean():+.2f}R, total {done.R.sum():+.1f}R, win rate {(done.R > 0).mean():.0%}")
+        lines.append(f"   all ideas incl. watch-only: avg {done.R.mean():+.2f}R, total {done.R.sum():+.1f}R, win rate {(done.R > 0).mean():.0%}")
         for g, d in done.groupby("grade"):
             lines.append(f"   grade {g}: {len(d)} closed, avg {d.R.mean():+.2f}R, total {d.R.sum():+.1f}R")
         for b, d in done.groupby("basis"):

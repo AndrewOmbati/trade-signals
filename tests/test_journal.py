@@ -11,14 +11,18 @@ CTX = {"generated_utc": "2026-11-18 07:10:00+00:00",
 
 def idea(**kw):
     base = {"symbol": "XAU/USD", "side": "SELL", "entry_type": "limit", "entry": 3870.0, "stop": 3900.0, "target": 3810.0,
-            "grade": "B", "basis": "discretionary", "thesis": "t", "invalidation": "i", "catalyst": "c"}
+            "grade": "A", "basis": "tested: daily breakout", "thesis": "t", "invalidation": "i", "catalyst": "c"}
     return {**base, **kw}
 
 
 def test_validate_rules():
     good = [idea()] * 2
     assert journal.validate(good, CTX) == []
-    assert any("at least 2" in e for e in journal.validate(good[:1], CTX))
+    assert journal.validate([], CTX) == []  # no trade today
+    assert journal.validate([idea(grade="W", basis="discretionary")], CTX) == []
+    assert any("watch-only" in e for e in journal.validate([idea(grade="B", basis="discretionary")], CTX))
+    assert any("grade A or B" in e for e in journal.validate([idea(grade="W")], CTX))
+    assert any("grade A/B" in e for e in journal.validate([idea(grade="C")], CTX))
     assert any("stop must be above" in e for e in journal.validate([idea(stop=3840.0)] + good[1:], CTX))
     assert any("reward:risk" in e for e in journal.validate([idea(target=3850.0)] + good[1:], CTX))
     assert any("limit must be above" in e for e in journal.validate([idea(entry=3840.0, stop=3870.0, target=3780.0)] + good[1:], CTX))

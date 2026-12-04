@@ -1,6 +1,6 @@
 # Handoff notes (read this first in a new chat)
 
-Last updated: 25 Nov 2026. Background from earlier conversations that the code doesn't show.
+Last updated: 4 Dec 2026. Background from earlier conversations that the code doesn't show.
 
 ## The owner
 - Lives in **Kenya: give all times in Nairobi time (EAT, UTC+3, no daylight saving)**. Quote UTC only alongside EAT.
@@ -9,24 +9,23 @@ Last updated: 25 Nov 2026. Background from earlier conversations that the code d
   account, stop $265/oz away -> about 0.38 oz.
 - Prefers plain answers: what to do, at what level, and why. Every reply ends with "Research, not financial advice."
 
-## Position and plan (as of 25 Nov 2026, evening)
-- The owner is **not in any trade**. They did not take the 19 Nov daily-breakout SELL.
-- They are waiting for the **daily-breakout SELL** signal: a daily close (00:00 UTC = 03:00 EAT) below the 20-day
-  low, **3504.02** for the 25 Nov close. Daily RSI was about 29, above the 25 "oversold" cut-off, so a close
-  below 3504.02 should give a real signal. If it fires: sell at market when the brief arrives, using the system's
-  stop (2.5x daily ATR, about $265/oz) and target (5x ATR).
-- In the system's own books the 19 Nov SELL (entry 3735.06) is still open: it exits on a daily close above the
-  10-day high (4066.53 on 25 Nov, falling fast). The signal check is stateless, so a new signal is still reported.
+## Position and plan (as of 4 Dec 2026)
+- Trades taken (as far as the chat knows): the 27 Nov 3681.2 sell (stop moved to entry, closed about flat on the
+  30 Nov reopen) and the 30 Nov 3617 sell-stop (stopped at 3662 on 1 Dec, -1R). No open position known.
+- Waiting for a **tested signal**. Daily-breakout SELL: a daily close (00:00 UTC = 03:00 EAT) below the 20-day low
+  (3426.48 on 4 Dec). The system's stop is 2.5x daily ATR, target 5x ATR. Gold had bounced to ~3760 by 4 Dec.
 
 ## Daily brief
+- **Since 4 Dec 2026 only tested-system signals are trades** (grade A/B). Untested ideas are "watch only"
+  (grade W) after they lost -5R (6 straight losses the week of 30 Nov). "No trade today" is the normal day.
 - Scheduled task **"Daily gold analyst"**: weekdays **10:10 EAT**. It starts a **fresh session each run**, follows
   `ANALYST.md`, records ideas in `journal/ideas.jsonl`, pushes to `main` and sends a phone notification.
 - 10:10 EAT is deliberate: it is after the 03:00 EAT daily close and after the London-breakout overnight range,
   which ends at 07:00 London time (10:00 EAT in winter).
 - The old task ("Daily gold analyst (old, replaced)") is **disabled**. It fired into one long chat and **missed
   20-25 Nov** because that chat sat idle. No ideas exist for 20, 23 or 24 Nov.
-- The first run of the new task is Thu 26 Nov. It is untested: if no notification arrives by 10:30 EAT,
-  check by hand (`python3 -m signals.market_context`, then the `tested_systems` lines in `journal/context.json`).
+- Runs have pushed to `main` by themselves since 27 Nov (the repository is attached to the task). If no
+  notification arrives by 10:30 EAT, check by hand (`python3 -m signals.market_context`, then the `tested_systems` lines in `journal/context.json`).
 
 ## What has been tested
 - Working setups and their backtests: see the table in `README.md` (daily breakout, 4H pullback, London breakout).

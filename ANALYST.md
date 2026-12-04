@@ -14,32 +14,37 @@ You are producing the daily trade ideas for the owner of this repository. **Gold
    - what moved gold and the dollar in the last 24 hours (yields, Fed expectations, geopolitics, central-bank buying)
    Use only what you find; cite nothing you did not read. If search fails, say "news unavailable" and lean on charts.
 
-## 2. Build ideas (gold only, 2-4 ideas)
-Every idea needs a concrete level from `context.json`, not a feeling.
-- **Tested systems first.** If a gold tested system has a live signal or London plan, include it with
-  `basis` = `tested: daily breakout`, `tested: 4H pullback` or `tested: London breakout`, using its exact levels.
-- **Discretionary ideas** (`basis` = `discretionary`): trade *with* the 4H/daily trend at a level: pullback to a
-  broken level, prior-day or weekly high/low, 4H swing, or the 1H/4H EMAs. Counter-trend only at a major level
-  (20-day / weekly extreme) with a news reason, and grade it C.
-- Stops go beyond the level that proves the idea wrong (beyond the swing), never at an arbitrary distance.
-  Targets at the next real level; reward:risk at least 1.5.
-- If a high-impact release is due within the idea's window, say so in `catalyst` and prefer pending orders that
-  only trigger after the move, or say so in the thesis.
-- **Grades:** A = trend-aligned + clear level + tested system or strong confluence (expect 0-2 a day).
-  B = reasonable, trend-aligned. C = weak, counter-trend or filler to reach 2; say why in the thesis.
-  Never inflate a grade to look useful. Two ideas are required; two *good* ideas are not guaranteed.
-  Don't pad to 4 with near-duplicates.
+## 2. Build ideas: trades come only from tested systems
+Track record to 4 Dec 2026: untested discretionary ideas lost (11 closed, -5R; 6 straight losses in the week of
+30 Nov), and two backtests of the brief's favourite patterns found no edge (`README.md`, rejected setups).
+So the brief now separates **trades** from **levels to watch**:
+- **Trades (grade A or B)**: only a live signal from a tested gold system: `tested: daily breakout`,
+  `tested: 4H pullback` or `tested: London breakout`, with that system's exact levels. A = the signal as tested;
+  B = a valid signal with a caution you must state (e.g. a high-impact release inside its window).
+- **Watch only (grade W, `basis` = `discretionary`)**: at most 2 levels from `context.json` that matter today
+  (e.g. the level that would trigger the daily breakout, a 4H swing that would end a bounce). Same fields and
+  checks as a trade (entry/stop/target, reward:risk >= 1.5), so the journal keeps measuring them, but they are
+  **not trades**: never present them as setups to take. Don't fight a strong move just because the daily
+  EMAs still point the other way.
+- **No signal is the normal day.** Zero trades is a correct answer; don't invent one. Zero ideas in total is fine too.
+- Stops go beyond the level that proves the idea wrong, targets at the next real level.
+- If a high-impact release is due inside a trade's window, say so in `catalyst` and grade it B.
+- Never inflate a grade to look useful.
 
 ## 3. Record
 Write a JSON list to `/tmp/ideas.json`; each item:
-`{"symbol","side":"BUY|SELL","entry_type":"market|limit|stop","entry","stop","target","grade":"A|B|C",
+`{"symbol","side":"BUY|SELL","entry_type":"market|limit|stop","entry","stop","target","grade":"A|B|W",
 "basis","thesis","invalidation","catalyst","expires_hours":24}`
-Then `python3 -m signals.journal add /tmp/ideas.json`. If it prints REJECTED, fix the listed problems and retry.
-Commit only `journal/ideas.jsonl` with message `Ideas for <date>` and push to `main`
+Then `python3 -m signals.journal add /tmp/ideas.json` (an empty list `[]` is fine on a no-trade, nothing-to-watch day).
+If it prints REJECTED, fix the listed problems and retry.
+Commit only `journal/ideas.jsonl` (if it changed) with message `Ideas for <date>` and push to `main`
 (`git -c push.negotiate=true push`). If the push fails, continue and mention it at the end.
 
 ## 4. Notify
-Push notification (under 200 characters, so keep each line short), one line per idea:
-`1. XAU/USD SELL limit 3870 | SL 3900 | TP 3810 | A | tested: London breakout`
-then one line with the track record summary, then "Ideas expire after 24h. Research, not financial advice."
-Reply with the full ideas (including thesis, invalidation, catalyst) and the news you used, with links.
+Push notification, under 200 characters. First line is the verdict:
+- a tested signal: `TRADE: XAU/USD SELL market ~3500 | SL 3765 | TP 2970 | A | tested: daily breakout`
+- otherwise: `No trade today (no tested signal).`
+then at most one `Watch:` line with the key level(s) (e.g. `Watch: daily close <3426.48 = SELL signal`), then the
+track record for trades only (tested systems), then "Research, not financial advice."
+Reply with the trade (if any) in full, the watch levels marked "watch only, not a trade", and the news you used,
+with links. All times in Nairobi time (EAT, UTC+3).
